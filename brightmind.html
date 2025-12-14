@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MindGuide – Zen Garden</title>
+
+<style>
+/* ---------------- RESET & BASE ---------------- */
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+html,body{width:100%;height:100%;overflow:hidden}
+
+/* ---------------- BACKGROUND ---------------- */
+body.light{
+    background:radial-gradient(circle at top,#fce7f3,#dbeafe,#fef6f9);
+}
+body.night{
+    background:radial-gradient(circle at top,#1e293b,#020617);
+}
+
+/* floating particles */
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background-image:radial-gradient(#ffffff55 1px, transparent 1px);
+    background-size:60px 60px;
+    opacity:0.3;
+    animation:moveBg 60s linear infinite;
+    pointer-events:none;
+}
+@keyframes moveBg{
+    from{background-position:0 0}
+    to{background-position:600px 600px}
+}
+
+/* ---------------- GLASS HUD ---------------- */
+#hud{
+    position:fixed;
+    top:24px; left:50%;
+    transform:translateX(-50%);
+    padding:18px 34px;
+    display:flex;
+    gap:26px;
+    border-radius:32px;
+    background:rgba(255,255,255,0.55);
+    backdrop-filter:blur(18px);
+    box-shadow:0 20px 40px rgba(148,197,255,0.35);
+    z-index:10;
+}
+body.night #hud{
+    background:rgba(30,41,59,0.7);
+    color:#e5e7eb;
+}
+.bar{width:170px}
+.bar span{font-size:13px;opacity:0.8}
+.track{
+    margin-top:6px;
+    height:14px;
+    background:rgba(0,0,0,0.08);
+    border-radius:10px;
+    overflow:hidden;
+}
+.fill{height:100%;transition:width .6s ease}
+.calm{background:linear-gradient(90deg,#7dd3fc,#a5f3fc)}
+.stress{background:linear-gradient(90deg,#fecaca,#fca5a5)}
+
+/* ---------------- CONTROLS ---------------- */
+#controls{
+    position:fixed;
+    top:26px; right:26px;
+    display:flex;
+    gap:12px;
+    z-index:10;
+}
+select,button{
+    padding:10px 16px;
+    border-radius:999px;
+    border:none;
+    cursor:pointer;
+    background:rgba(255,255,255,0.75);
+    backdrop-filter:blur(10px);
+    font-weight:500;
+}
+button:hover,select:hover{transform:scale(1.05)}
+
+/* ---------------- GARDEN ---------------- */
+#garden{position:absolute; inset:0}
+
+.element{
+    position:absolute;
+    border-radius:50%;
+    animation:float 5s ease-in-out infinite, appear .4s ease;
+    transform-origin:center;
+    cursor:pointer;
+    will-change:transform, opacity;
+}
+
+.leaf{background:#a5f3fc;box-shadow:0 0 25px #7dd3fc}
+.flower{background:#fcd5e0;box-shadow:0 0 30px #fcd5e0;animation:glow 2s ease-in-out infinite alternate;}
+.stone{background:#c4b5fd;box-shadow:0 0 20px #c4b5fd}
+
+@keyframes float{
+    0%{transform:translateY(0) rotate(0deg);}
+    25%{transform:translateY(-8px) rotate(10deg);}
+    50%{transform:translateY(-16px) rotate(-5deg);}
+    75%{transform:translateY(-8px) rotate(5deg);}
+    100%{transform:translateY(0) rotate(0deg);}
+}
+
+@keyframes appear{
+    from{opacity:0;transform:scale(0.4)}
+    to{opacity:1;transform:scale(1)}
+}
+
+@keyframes glow{
+    from{box-shadow:0 0 10px #fcd5e0;}
+    to{box-shadow:0 0 25px #f9a8d4;}
+}
+
+/* ---------------- FEEDBACK TEXT ---------------- */
+#message{
+    position:fixed;
+    top:110px;
+    left:50%;
+    transform:translateX(-50%);
+    padding:12px 28px;
+    border-radius:999px;
+    background:rgba(255,255,255,0.55);
+    backdrop-filter:blur(14px);
+    font-size:15px;
+    color:#475569;
+}
+body.night #message{color:#e5e7eb}
+
+/* ---------------- BREATHING ---------------- */
+#breath{
+    position:fixed;
+    bottom:90px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:20px;
+    letter-spacing:1px;
+    opacity:0.7;
+}
+
+/* ---------------- INSTRUCTIONS ---------------- */
+#instructions{
+    position:fixed;
+    bottom:26px;
+    left:50%;
+    transform:translateX(-50%);
+    padding:14px 26px;
+    border-radius:999px;
+    background:rgba(255,255,255,0.6);
+    backdrop-filter:blur(12px);
+    font-size:14px;
+}
+</style>
+</head>
+
+<body class="light">
+
+<div id="hud">
+    <div class="bar">
+        <span>Calmness</span>
+        <div class="track"><div id="calmBar" class="fill calm"></div></div>
+    </div>
+    <div class="bar">
+        <span>Stress</span>
+        <div class="track"><div id="stressBar" class="fill stress"></div></div>
+    </div>
+</div>
+
+<div id="controls">
+    <select id="mood">
+        <option value="stress">Stress Relief</option>
+        <option value="focus">Focus</option>
+        <option value="sleep">Sleep</option>
+    </select>
+    <button onclick="toggleNight()">🌙</button>
+</div>
+
+<div id="garden"></div>
+<div id="message">Your garden reflects your mind 🌿</div>
+<div id="breath"></div>
+<div id="instructions">Click anywhere to grow calm energy ✨</div>
+
+<script>
+let calm=30, stress=60, night=false, mood='stress';
+const garden=document.getElementById('garden');
+const calmBar=document.getElementById('calmBar');
+const stressBar=document.getElementById('stressBar');
+const message=document.getElementById('message');
+const breath=document.getElementById('breath');
+
+function updateUI(){
+    calm=Math.max(0,Math.min(100,calm));
+    stress=Math.max(0,Math.min(100,stress));
+    calmBar.style.width=calm+'%';
+    stressBar.style.width=stress+'%';
+    updateMessage();
+}
+
+function toggleNight(){
+    night=!night;
+    document.body.className=night?'night':'light';
+}
+
+document.getElementById('mood').onchange=e=>mood=e.target.value;
+
+function updateMessage(){
+    if(calm>=100) message.textContent="🌸 You feel fully serene! 🌸";
+    else if(calm>70) message.textContent="You feel calm and peaceful 🌿";
+    else if(calm>40) message.textContent="Keep going, relax… ✨";
+    else message.textContent="Click to release tension 🌸";
+}
+
+garden.onclick=e=>{
+    const el=document.createElement('div');
+    el.className='element';
+    const r=Math.random();
+    el.classList.add(r<0.4?'leaf':r<0.7?'flower':'stone');
+    const size=30+Math.random()*35;
+    el.style.width=el.style.height=size+'px';
+    el.style.left=e.clientX-size/2+'px';
+    el.style.top=e.clientY-size/2+'px';
+    el.style.transform=`rotate(${Math.random()*360}deg)`;
+    garden.appendChild(el);
+
+    el.onclick=ev=>{
+        ev.stopPropagation();
+        if(mood==='stress'){calm+=8; stress-=6;}
+        if(mood==='focus'){calm+=5; stress-=3;}
+        if(mood==='sleep'){calm+=4; stress-=8;}
+        updateUI();
+        if(!el.classList.contains('flower')) el.remove();
+
+        const audio=new Audio('https://www.soundjay.com/buttons/sounds/button-16.mp3');
+        audio.volume=0.2;
+        audio.play();
+    }
+}
+
+setInterval(()=>{
+    if(mood==='sleep'){
+        breath.textContent=calm%2?'Exhale…':'Inhale…';
+        stress-=1.5; calm+=1;
+    }else{
+        breath.textContent='';
+        stress+=0.4; calm-=0.2;
+    }
+    updateUI();
+},3000);
+
+updateUI();
+</script>
+
+</body>
+</html>

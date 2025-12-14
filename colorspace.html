@@ -1,0 +1,506 @@
+
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>CalmSpace — Émotions & Situations (Phase unique)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <!-- CSP ajustée pour autoriser l'inline JS/CSS en local -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'">
+
+  <!-- (Optionnel) Police moderne — décommente si tu veux utiliser Google Fonts -->
+  <!-- https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@400;600&display=swap -->
+
+  <style>
+    :root{
+      --radius: 18px;
+      --shadow: 0 12px 36px rgba(0,0,0,0.18);
+      --text: #0e1320;
+      --text-subtle: #9fb0ce;
+      --primary: #3b82f6;
+
+      /* Glassmorphism */
+      --card: rgba(255,255,255,0.18);
+      --card-strong: rgba(255,255,255,0.24);
+      --card-border: rgba(255,255,255,0.35);
+
+      /* GloWS emoji */
+      --glow-joy:#f3c735; --glow-sad:#6aa3ff; --glow-angry:#ff5555; --glow-calm:#81d2a0;
+      --glow-love:#ff7fa0; --glow-anxiety:#9aa2ff; --glow-fatigue:#b8b2e6; --glow-overload:#d6a8ff; --glow-emptiness:#cfcfcf;
+
+      /* Gradients par émotion */
+      --joy-1:#f5cd19; --joy-2:#f8a126;
+      --sad-1:#1f3b73; --sad-2:#517db8;
+      --angry-1:#8b0000; --angry-2:#ff4d4d;
+      --calm-1:#b8e3d0; --calm-2:#7cc9a1;
+      --love-1:#ffc0cb; --love-2:#ec6e8e;
+      --anxiety-1:#5d6bb3; --anxiety-2:#98a7ff;
+      --fatigue-1:#dcd6f7; --fatigue-2:#883cac;
+      --overload-1:#c7c2ff; --overload-2:#826bf1;
+      --emptiness-1:#2b3444; --emptiness-2:#151a24;
+
+      --bg-anim-duration: 18s; /* colère → 28s */
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; /* ou Inter/Poppins si activé */
+      color:#e1e4ee; background:#0b1120;
+    }
+    .back-button {
+  display: inline-block;
+  margin:16px 0;
+  padding: 10px 18px;
+  border-radius: 14px;
+  font-weight:600;
+  text-decoration:none;
+  color:#fff;
+  background: rgba(59,130,246,0.85); /* var(--primary) */
+  border:1px solid rgba(255,255,255,0.2);
+  backdrop-filter: blur(6px);
+  transition: background 0.3s, transform 0.2s, box-shadow 0.2s;
+}
+.back-button:hover {
+  background: rgba(59,130,246,1);
+  transform: translateY(-2px);
+  box-shadow:0 6px 20px rgba(0,0,0,0.22);
+}
+
+
+    /* En-tête / pied (glass) */
+    .app-header,.app-footer{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:16px 20px;
+      backdrop-filter:saturate(150%) blur(12px);
+      background:linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      border-bottom:1px solid rgba(255,255,255,0.12); color:#fff;
+    }
+    .app-footer{border-top:1px solid rgba(255,255,255,0.12);border-bottom:none}
+    .app{max-width:1100px;margin:0 auto;padding:24px}
+    h1{margin:0;font-weight:700;letter-spacing:.3px}
+    h2{margin:0 0 10px} h3,h4{margin:0 0 8px}
+    .subtle{color:var(--text-subtle)}
+    .secret-star{font-size:22px;cursor:pointer}
+
+    button{
+      font:inherit;padding:10px 14px;border-radius:12px; cursor:pointer;
+      border:1px solid rgba(255,255,255,0.25); color:#332f2f; background:rgba(255,255,255,0.08);
+      backdrop-filter:blur(4px); transition:background .16s ease, transform .16s ease, box-shadow .16s ease;
+    }
+    button:hover{background:rgba(255,255,255,0.14)}
+    button.primary{background:var(--primary);border:none}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.35)}
+    button:focus-visible{outline:3px solid #3b3737}
+
+    /* Bannière sécurité */
+    .safety-banner{
+      background:linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.06));
+      border:1px solid rgba(255,255,255,0.22);
+      padding:12px 16px;border-radius:14px;backdrop-filter:blur(10px); color:#606368;
+    }
+
+    /* Fond animé */
+    .gradient-animate{
+      background-image:linear-gradient(135deg, var(--emptiness-1), var(--emptiness-2));
+      background-size:220% 220%; animation:softGradient var(--bg-anim-duration) ease-in-out infinite;
+    }
+    @keyframes softGradient{
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+    .theme-joy      {background-image:linear-gradient(135deg, var(--joy-1), var(--joy-2))!important}
+    .theme-sad      {background-image:linear-gradient(135deg, var(--sad-1), var(--sad-2))!important}
+    .theme-angry    {background-image:linear-gradient(135deg, var(--angry-1), var(--angry-2))!important}
+    .theme-calm     {background-image:linear-gradient(135deg, var(--calm-1), var(--calm-2))!important}
+    .theme-love     {background-image:linear-gradient(135deg, var(--love-1), var(--love-2))!important}
+    .theme-anxiety  {background-image:linear-gradient(135deg, var(--anxiety-1), var(--anxiety-2))!important}
+    .theme-fatigue  {background-image:linear-gradient(135deg, var(--fatigue-1), var(--fatigue-2))!important}
+    .theme-overload {background-image:linear-gradient(135deg, var(--overload-1), var(--overload-2))!important}
+    .theme-emptiness{background-image:linear-gradient(135deg, var(--emptiness-1), var(--emptiness-2))!important}
+    .theme-angry.gradient-animate{animation-duration:28s!important}
+
+    /* Cartes (glass) */
+    .card{
+      border-radius:var(--radius); background:var(--card);
+      border:1px solid var(--card-border); backdrop-filter:blur(12px);
+      box-shadow:var(--shadow); padding:18px; margin-top:12px;
+    }
+    .page{margin:22px 0} .hidden{display:none!important}
+
+    /* Emojis */
+    .emoji-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:14px;margin-top:12px}
+    .emoji-btn{
+      font-size:46px; line-height:1; padding:18px; border-radius:16px;
+      border:1px solid rgba(255,255,255,0.25);
+      background:rgba(255,255,255,0.08); color:#fff;
+      transition:transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+    .emoji-btn:hover{transform:scale(1.16); filter:saturate(120%)}
+    .emoji-btn[data-emotion="joy"]:hover       {box-shadow:0 10px 32px var(--glow-joy)}
+    .emoji-btn[data-emotion="sad"]:hover       {box-shadow:0 10px 32px var(--glow-sad)}
+    .emoji-btn[data-emotion="angry"]:hover     {box-shadow:0 10px 32px var(--glow-angry)}
+    .emoji-btn[data-emotion="calm"]:hover      {box-shadow:0 10px 32px var(--glow-calm)}
+    .emoji-btn[data-emotion="love"]:hover      {box-shadow:0 10px 32px var(--glow-love)}
+    .emoji-btn[data-emotion="anxiety"]:hover   {box-shadow:0 10px 32px var(--glow-anxiety)}
+    .emoji-btn[data-emotion="fatigue"]:hover   {box-shadow:0 10px 32px var(--glow-fatigue)}
+    .emoji-btn[data-emotion="overload"]:hover  {box-shadow:0 10px 32px var(--glow-overload)}
+    .emoji-btn[data-emotion="emptiness"]:hover {box-shadow:0 10px 32px var(--glow-emptiness)}
+    .pulse{animation:pulseScale 300ms ease}
+    @keyframes pulseScale{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+    .vibrate{animation:microVibrate 220ms ease}
+    @keyframes microVibrate{
+      0%{transform:translateX(0)}25%{transform:translateX(1px)}50%{transform:translateX(-1px)}75%{transform:translateX(1px)}100%{transform:translateX(0)}
+    }
+
+    /* Citation */
+    .quote{
+      margin:16px 0;padding:12px 16px;border-left:4px solid rgba(255,255,255,0.5);
+      background:linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.06));
+      border-radius:14px; color:#646870;
+    }
+
+    /* Situations */
+    .situations{margin-top:16px}
+    .situations-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+    .situation-card{
+      border-radius:var(--radius); background:var(--card-strong);
+      border:1px solid var(--card-border); backdrop-filter:blur(10px);
+      padding:16px; color:#050505;
+      transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    }
+    .situation-card:hover{transform:translateY(-4px); box-shadow:0 14px 36px rgba(0,0,0,0.22)}
+    .situation-card.glow{box-shadow:0 0 0 3px rgba(44, 123, 250, 0.35) inset; border-color:rgba(26, 104, 231, 0.55)}
+
+    .chip-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .chip{
+      background:rgba(255,255,255,0.1); border:1px solid rgba(77, 66, 66, 0.25); color:#1a1818;
+      padding:8px 12px; border-radius:999px; cursor:pointer;
+      transition:background .16s ease, transform .16s ease, border-color .16s ease;
+    }
+    .chip:hover{transform:translateY(-1px)}
+    .chip[aria-pressed="true"]{background:var(--primary); border-color:var(--primary)}
+
+    .selection-summary h4{margin:0 0 6px}
+    .final-card p{margin:8px 0 0}
+
+    /* Visuel secret */
+    .sparkle{
+      position:fixed;width:8px;height:8px;border-radius:50%;
+      background:radial-gradient(circle, #313030 0%, #ffd54f 60%, #ff8a65 100%);
+      pointer-events:none; animation:sparkleRise 600ms ease forwards;
+    }
+    @keyframes sparkleRise{
+      0%{opacity:.9; transform:translateY(0) scale(1)}
+      60%{opacity:.7; transform:translateY(-20px) scale(1.15)}
+      100%{opacity:0; transform:translateY(-40px) scale(.9)}
+    }
+
+    /* Accessibilité */
+    .reduced-motion .gradient-animate{animation:none!important}
+    .reduced-motion .emoji-btn:hover,
+    .reduced-motion .situation-card:hover{transform:none!important; box-shadow:none!important}
+    .reduced-motion .sparkle{animation:none!important}
+    .high-contrast{
+      --card:#1d1c1c; --card-strong:#534a4a; --card-border:#333;
+      --text:#000; --text-subtle:#222; --primary:#0000ee;
+      color:#000;
+    }
+  </style>
+</head>
+<body class="gradient-animate theme-emptiness">
+  <header class="app-header" role="banner" aria-label="En-tête">
+    <h1>CalmSpace</h1>
+    <div class="header-actions">
+      <button id="reduceMotionBtn" class="ghost" aria-pressed="false">Réduire les animations</button>
+      <button id="contrastBtn" class="ghost" aria-pressed="false">Contraste élevé</button>
+      <button id="muteBtn" class="ghost" aria-pressed="false">Muet</button>
+      <span class="secret-star" role="button" tabindex="0" aria-label="Encouragement secret">🌟</span>
+    </div>
+  </header>
+
+  <main class="app" role="main" id="app">
+    <!-- Bouton de retour à l'accueil -->
+<a href="index.html" class="back-button">← Retour à l'accueil</a>
+
+    
+
+    <!-- Phase unique : Émotions + Situations -->
+    <section id="page-emotions" class="page" aria-labelledby="emotion-title">
+      <h2 id="emotion-title">Comment te sens-tu ?</h2>
+
+      <!-- Emojis étendus (sélection unique) -->
+      <div class="emoji-grid" role="list">
+        <button class="emoji-btn" data-emotion="joy"       aria-label="Joie 😊" aria-pressed="false">😊</button>
+        <button class="emoji-btn" data-emotion="sad"       aria-label="Tristesse 😔" aria-pressed="false">😔</button>
+        <button class="emoji-btn" data-emotion="angry"     aria-label="Colère 😡" aria-pressed="false">😡</button>
+        <button class="emoji-btn" data-emotion="calm"      aria-label="Calme 😌" aria-pressed="false">😌</button>
+        <button class="emoji-btn" data-emotion="love"      aria-label="Amour 😍" aria-pressed="false">😍</button>
+        <button class="emoji-btn" data-emotion="anxiety"   aria-label="Anxiété 😰" aria-pressed="false">😰</button>
+        <button class="emoji-btn" data-emotion="fatigue"   aria-label="Fatigue 😴" aria-pressed="false">😴</button>
+        <button class="emoji-btn" data-emotion="overload"  aria-label="Surcharge mentale 🤯" aria-pressed="false">🤯</button>
+        <button class="emoji-btn" data-emotion="emptiness" aria-label="Vide émotionnel 🤍" aria-pressed="false">🤍</button>
+      </div>
+
+      <blockquote id="emotionQuote" class="quote" aria-live="polite"></blockquote>
+
+      <!-- SFX (optionnels) — place des petits sons à côté du fichier -->
+      sfx-click.mp3</audio>
+      sfx-secret.mp3</audio>
+
+      <!-- Situations (apparaissent après choix de l'émotion) -->
+      <div id="situationsContainer" class="situations hidden" aria-live="polite">
+        <h3>Qu’est-ce qui entoure ce ressenti ? (choisis ce qui te parle)</h3>
+        <p class="subtle">Tu peux sélectionner plusieurs éléments. Rien n’est stocké ni envoyé.</p>
+
+        <div id="situationCards" class="situations-grid"></div>
+
+        <div class="card selection-summary">
+          <h4>Ta sélection</h4>
+          <p class="subtle">
+            Émotion : <strong id="summaryEmotion">—</strong><br>
+            Situations : <span id="summarySituations">—</span>
+          </p>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+            <button id="finishBtn" class="primary">Afficher le message</button>
+            <button id="resetBtn" class="ghost">Réinitialiser</button>
+          </div>
+        </div>
+
+        <!-- Message final personnalisé -->
+        <div id="finalCard" class="card final-card hidden" aria-live="polite">
+          <h4>Pour toi</h4>
+          <p id="finalMessage" class="subtle"></p>
+        </div>
+      </div>
+
+      <!-- Overlay secret -->
+      <div id="affirmationOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Encouragement">
+        <div class="card" style="max-width:520px;margin:auto;text-align:center">
+          <p id="affirmationText">Tu fais de ton mieux. Une petite étape à la fois. 🌱</p>
+          <button id="closeOverlay" class="primary">Fermer</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer" role="contentinfo">
+    <small class="subtle">Aucune collecte • Pas de pubs • Pas une thérapie • Tu es en sécurité ici</small>
+  </footer>
+
+  <script>
+    /* --------- État --------- */
+    const state={ muted:false, reducedMotion:false, highContrast:false, selectedEmoji:null, selectedSituations:new Set() };
+
+    /* --------- Citations --------- */
+    const QUOTES={
+      joy:["Laisse ton sourire célébrer les petites victoires.","Le bonheur grandit quand on le partage."],
+      sad:["C’est normal de se sentir triste. Tes émotions sont légitimes.","Des pas doux sont toujours des pas en avant."],
+      angry:["Fais une pause. Respire. Ta force est dans ta réponse.","Tu peux choisir le calme, instant après instant."],
+      calm:["La paix commence par une respiration.","Lentement, c’est aussi avancer avec assurance."],
+      love:["Tu comptes — profondément et entièrement.","La gentillesse envers soi est une superpuissance silencieuse."],
+      anxiety:["Reviens à ton souffle — ici et maintenant.","Observe tes pensées et laisse-les passer."],
+      fatigue:["Le repos est productif. Ton esprit et ton corps le méritent.","Sois doux avec tes limites aujourd’hui."],
+      overload:["Une chose à la fois. La focalisation est ton alliée.","C’est ok de mettre en pause et de réinitialiser."],
+      emptiness:["Le ressenti de vide est un signal — remarque doucement ce dont tu as besoin.","Même les moments silencieux peuvent contenir de la douceur."]
+    };
+
+    /* --------- Contenus des situations --------- */
+    const SITUATION_SETS=[
+      { group:"Travail / Carrière", items:["Pression constante","Manque de reconnaissance","Conflit avec collègues","Burnout"] },
+      { group:"Études", items:["Peur d’échouer","Prendre du retard","Faible motivation","Stress des examens"] },
+      { group:"Vie personnelle", items:["Solitude","Manque de soutien","Difficulté à exprimer ses émotions","Besoin de repos"] },
+      { group:"Relations", items:["Distance émotionnelle","Rupture récente","Conflits répétés","Sentiment d’être incompris(e)"] },
+      { group:"Social / Finances", items:["Instabilité financière","Recherche d’emploi","Incertitude sur l’avenir"] }
+    ];
+
+    /* --------- Helpers --------- */
+    const $=s=>document.querySelector(s);
+    const $$=s=>Array.from(document.querySelectorAll(s));
+    const randFrom=a=>a[Math.floor(Math.random()*a.length)];
+    function vibrate(ms=16){ try{ if(!state.reducedMotion && navigator.vibrate) navigator.vibrate(ms);}catch{} }
+    function playClick(){ try{ if(!state.muted) $('#sfxClick')?.play(); }catch{} }
+    function playSecret(){ try{ if(!state.muted) $('#sfxSecret')?.play(); }catch{} }
+    function secretSparkle(x,y){
+      if(document.body.classList.contains('reduced-motion')) return;
+      const s=document.createElement('div'); s.className='sparkle';
+      s.style.left=`${x}px`; s.style.top=`${y}px`; document.body.appendChild(s);
+      setTimeout(()=>s.remove(),600);
+    }
+
+    function applyEmotionTheme(emotion){
+      const themes=['joy','sad','angry','calm','love','anxiety','fatigue','overload','emptiness'];
+      document.body.classList.remove(...themes.map(t=>`theme-${t}`));
+      document.body.classList.add(`theme-${emotion}`);
+      document.body.style.setProperty('--bg-anim-duration', emotion==='angry' ? '28s' : '18s');
+      setEmotionQuote(emotion);
+    }
+    function setEmotionQuote(emotion){
+      const set=QUOTES[emotion] || QUOTES.emptiness;
+      $('#emotionQuote').textContent=randFrom(set);
+    }
+
+    /* --------- Emojis (sélection unique) --------- */
+    $$('.emoji-btn').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const emotion=btn.getAttribute('data-emotion');
+        // Un seul sélectionné
+        $$('.emoji-btn').forEach(b=>b.setAttribute('aria-pressed','false'));
+        btn.setAttribute('aria-pressed','true');
+
+        // Thème + micro-interactions
+        applyEmotionTheme(emotion);
+        state.selectedEmoji=emotion;
+        btn.classList.add('pulse','vibrate'); vibrate(20);
+        setTimeout(()=>btn.classList.remove('pulse','vibrate'),320);
+        playClick();
+
+        // Afficher situations
+        renderSituations();
+      });
+    });
+
+    /* --------- Rendu des situations (multi-select) --------- */
+    function renderSituations(){
+      const container=$('#situationsContainer');
+      const grid=$('#situationCards'); grid.innerHTML='';
+
+      SITUATION_SETS.forEach(set=>{
+        const card=document.createElement('div'); card.className='situation-card';
+        card.innerHTML=`<h4>${set.group}</h4><div class="chip-group"></div>`;
+        const wrap=card.querySelector('.chip-group');
+
+        set.items.forEach(item=>{
+          const chip=document.createElement('button');
+          chip.className='chip'; chip.type='button'; chip.textContent=item; chip.setAttribute('aria-pressed','false');
+          chip.addEventListener('click',(e)=>{
+            const id=`${set.group}:${item}`;
+            const pressed=chip.getAttribute('aria-pressed')==='true';
+            if(pressed){
+              chip.setAttribute('aria-pressed','false'); state.selectedSituations.delete(id);
+            }else{
+              chip.setAttribute('aria-pressed','true'); state.selectedSituations.add(id);
+              // feedback secret
+              card.classList.add('glow'); setTimeout(()=>card.classList.remove('glow'),350);
+              secretSparkle(e.clientX,e.clientY); playSecret();
+            }
+            updateSelectionSummary();
+          });
+          wrap.appendChild(chip);
+        });
+        grid.appendChild(card);
+      });
+
+      container.classList.remove('hidden');
+      updateSelectionSummary();
+    }
+
+    /* --------- Résumé + Message final --------- */
+    function updateSelectionSummary(){
+      $('#summaryEmotion').textContent=state.selectedEmoji || '—';
+      const labels=[...state.selectedSituations].map(s=>s.split(':')[1]);
+      $('#summarySituations').textContent=labels.length?labels.join(', '):'—';
+      // Exposition locale (pas de réseau)
+      window.calmspaceSelection={ emotion:state.selectedEmoji, situations:[...state.selectedSituations] };
+    }
+
+    function buildFinalMessage(){
+      const emo=state.selectedEmoji;
+      const situations=[...state.selectedSituations];
+      const countBy=g=>situations.filter(s=>s.startsWith(g+':')).length;
+      const hasWork=countBy('Travail / Carrière')>0;
+      const hasStudy=countBy('Études')>0;
+      const hasPersonal=countBy('Vie personnelle')>0;
+      const hasRel=countBy('Relations')>0;
+      const hasSocFin=countBy('Social / Finances')>0;
+
+      let base="";
+      switch(emo){
+        case 'joy': base="Savoure la légèreté — tu as gagné ce moment."; break;
+        case 'sad': base="Ce que tu ressens est valable. Les petits pas comptent."; break;
+        case 'angry': base="Pause et respiration — ta réponse calme est puissante."; break;
+        case 'calm': base="Respirations régulières, pas réguliers — garde ton rythme."; break;
+        case 'love': base="La gentillesse envers toi colore tout le reste."; break;
+        case 'anxiety': base="Reviens à ton souffle. Ici et maintenant, tu es en sécurité."; break;
+        case 'fatigue': base="Le repos est une force. Ton corps et ton esprit méritent des soins."; break;
+        case 'overload': base="Choisis une petite chose. Les micro-actions allègent la charge."; break;
+        case 'emptiness': base="Le vide est un signe — offre-toi une attention douce."; break;
+        default: base="Merci d’avoir pris un moment pour toi.";
+      }
+
+      const addOns=[];
+      if(hasWork) addOns.push("Au travail, pose une limite claire ou choisis une prochaine étape.");
+      if(hasStudy) addOns.push("Pour les études, tente un court bloc concentré puis une pause bienveillante.");
+      if(hasPersonal) addOns.push("Dans le personnel, nomme un besoin et honore-le.");
+      if(hasRel) addOns.push("En relation, des mots doux et de la patience ouvrent des portes.");
+      if(hasSocFin) addOns.push("Pour les finances et l’avenir, une action pratique aujourd’hui aide demain.");
+
+      const closers=[
+        "Les moments lourds sont temporaires — tu avances plus que tu ne le crois.",
+        "Ce que tu ressens est valide. Faire une pause est aussi une force.",
+        "Un petit pas aujourd’hui peut tout changer demain."
+      ];
+
+      return [base, ...addOns, randFrom(closers)].join(" ");
+    }
+
+    $('#finishBtn')?.addEventListener('click',()=>{
+      if(!state.selectedEmoji){ alert("Choisis d’abord un emoji ♥"); return; }
+      const msg=buildFinalMessage();
+      $('#finalMessage').textContent=msg;
+      $('#finalCard').classList.remove('hidden');
+    });
+
+    $('#resetBtn')?.addEventListener('click',()=>{
+      state.selectedEmoji=null; state.selectedSituations.clear();
+      $$('.emoji-btn').forEach(b=>b.setAttribute('aria-pressed','false'));
+      $('#situationsContainer').classList.add('hidden');
+      $('#finalCard').classList.add('hidden');
+      $('#summaryEmotion').textContent='—'; $('#summarySituations').textContent='—';
+      applyEmotionTheme('emptiness');
+    });
+
+    /* --------- Toggles & overlay --------- */
+    $('#muteBtn')?.addEventListener('click',e=>{
+      state.muted=!state.muted; e.currentTarget.setAttribute('aria-pressed',String(state.muted));
+    });
+    $('#reduceMotionBtn')?.addEventListener('click',e=>{
+      state.reducedMotion=!state.reducedMotion;
+      e.currentTarget.setAttribute('aria-pressed',String(state.reducedMotion));
+      document.body.classList.toggle('reduced-motion',state.reducedMotion);
+    });
+    $('#contrastBtn')?.addEventListener('click',e=>{
+      state.highContrast=!state.highContrast;
+      e.currentTarget.setAttribute('aria-pressed',String(state.highContrast));
+      document.body.classList.toggle('high-contrast',state.highContrast);
+    });
+
+    const star=document.querySelector('.secret-star');
+    star?.addEventListener('click',openAffirmation);
+    star?.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' ') openAffirmation(); });
+    $('#closeOverlay')?.addEventListener('click',closeAffirmation);
+    function openAffirmation(){
+      $('#affirmationOverlay').classList.remove('hidden');
+      $('#affirmationText').textContent=randFrom([
+        "Tu es suffisant(e), exactement comme tu es.",
+        "Tes émotions comptent — et toi aussi.",
+        "Une respiration à la fois. Tu vas y arriver.",
+        "Les petits pas comptent. Continue."
+      ]);
+    }
+    function closeAffirmation(){ $('#affirmationOverlay').classList.add('hidden'); }
+
+    /* --------- Init --------- */
+    (function init(){
+      applyEmotionTheme('emptiness'); // départ doux
+      const prefersReduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(prefersReduced){
+        document.body.classList.add('reduced-motion');
+        state.reducedMotion.state.reducedMotion=true; $('#reduceMotionBtn')?.setAttribute('aria-pressed','true');
+      }
+    })();
+  </script>
+</body>

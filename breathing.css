@@ -1,0 +1,233 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(135deg,
+        #fdeef4 0%,   /* rose très clair */
+        #e8f2ff 50%,  /* bleu pastel */
+        #ffffff 100% /* blanc */
+    );
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+/* Bouton de retour à l'accueil */
+.back-button {
+    position: fixed;      /* Toujours visible à l'écran */
+    top: 20px;            /* Décalage du haut */
+    left: 20px;           /* Décalage de la gauche */
+    padding: 10px 15px;
+    background-color: #f4c2c2;  /* Couleur douce */
+    color: #333;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: bold;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    transition: background-color 0.3s, transform 0.2s;
+    z-index: 1000;        /* Au-dessus du contenu */
+}
+
+.back-button:hover {
+    background-color: #f1a9a0;
+    transform: scale(1.05);
+}
+
+
+/* ---------- CONTAINER ---------- */
+.container {
+    background: #ffffff;
+    border-radius: 25px;
+    padding: 40px;
+    box-shadow: 0 15px 35px rgba(200, 170, 190, 0.25);
+    text-align: center;
+    max-width: 500px;
+    width: 100%;
+}
+
+/* ---------- TITRES ---------- */
+h1 {
+    color: #5a4a6e;
+    margin-bottom: 10px;
+    font-size: 2.5em;
+}
+
+.subtitle {
+    color: #8c7aa9;
+    margin-bottom: 30px;
+    font-size: 1.1em;
+}
+
+/* ---------- CERCLE DE RESPIRATION ---------- */
+.breathing-circle {
+    width: 250px;
+    height: 250px;
+    margin: 0 auto 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f6c1d1, #b8d8f8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 4s ease-in-out;
+    box-shadow: 0 10px 30px rgba(200, 180, 220, 0.5);
+}
+
+.breathing-circle.breathing-in {
+    transform: scale(1.2);
+    background: linear-gradient(135deg, #f8b4c8, #cfe4ff);
+}
+
+.breathing-circle.holding {
+    background: linear-gradient(135deg, #fde2eb, #e6f0ff);
+}
+
+.breathing-circle.breathing-out {
+    transform: scale(1);
+    background: linear-gradient(135deg, #e7b0c8, #aacdf3);
+}
+
+/* ---------- CERCLE INTERNE ---------- */
+.circle-inner {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: inset 0 0 20px rgba(200, 180, 200, 0.2);
+}
+
+.instruction {
+    font-size: 1.4em;
+    font-weight: bold;
+    color: #5a4a6e;
+    margin-bottom: 10px;
+}
+
+.timer {
+    font-size: 3em;
+    font-weight: bold;
+    color: #5a4a6e;
+}
+
+/* ---------- BOUTONS ---------- */
+.controls {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-bottom: 25px;
+}
+
+button {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+#start-btn {
+    background: #f4a7c1;
+    color: white;
+}
+
+#start-btn:hover {
+    background: #e38db0;
+    transform: translateY(-2px);
+}
+
+#pause-btn {
+    background: #b8d8f8;
+    color: #4a5d73;
+}
+
+#pause-btn:hover {
+    background: #a3c9f0;
+    transform: translateY(-2px);
+}
+
+#reset-btn {
+    background: #f2f2f2;
+    color: #5a4a6e;
+}
+
+#reset-btn:hover {
+    background: #e0e0e0;
+    transform: translateY(-2px);
+}
+
+/* ---------- OPTIONS ---------- */
+.breathing-options,
+.session-info,
+.guide {
+    background: #fdf7fb;
+    border-radius: 12px;
+}
+
+.breathing-options {
+    margin-bottom: 20px;
+    padding: 15px;
+}
+
+.breathing-options label {
+    font-weight: bold;
+    color: #5a4a6e;
+}
+
+#pattern-select {
+    padding: 8px 15px;
+    border: 2px solid #f4a7c1;
+    border-radius: 8px;
+}
+
+/* ---------- GUIDE ---------- */
+.guide {
+    padding: 20px;
+}
+
+.guide h3 {
+    color: #5a4a6e;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.guide p {
+    margin-bottom: 10px;
+    color: #8c7aa9;
+}
+
+/* ---------- TEXTE RESPIRATION ---------- */
+.inhale {
+    color: #f4a7c1;
+    font-weight: bold;
+}
+
+.hold {
+    color: #b8d8f8;
+    font-weight: bold;
+}
+
+.exhale {
+    color: #c7a1d8;
+    font-weight: bold;
+}
+
+/* ---------- ANIMATION ---------- */
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+.breathing-circle.breathing-in {
+    animation: pulse 4s ease-in-out;
+}

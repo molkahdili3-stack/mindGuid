@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>MindGuide – Guide du Système Web</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+<style>
+/* ---------- GLOBAL ---------- */
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI', sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background: linear-gradient(135deg, #ffe4e1 0%, #e0f7fa 100%);
+    color:#333;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    overflow-x:hidden;
+}
+
+/* ---------- NEON BACKGROUND ---------- */
+#neonBg{
+    position:fixed;
+    top:0; left:0;
+    width:100%;
+    height:100%;
+    z-index:0;
+    pointer-events:none;
+    background: radial-gradient(circle at center, #ffb6c1 0%, #add8e6 70%, #ffe4e1 100%);
+    background-size:200% 200%;
+    animation: bgWave 30s ease infinite;
+}
+@keyframes bgWave{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+}
+
+/* ---------- HERO ---------- */
+.hero{
+    text-align:center;
+    padding:100px 20px 50px 20px;
+    position:relative;
+    z-index:1;
+}
+.hero h1{
+    font-size:56px;
+    color:#ff69b4;
+    text-shadow: 0 0 15px #ffb6c1, 0 0 25px #add8e6;
+    margin-bottom:20px;
+    transition: all 0.3s ease;
+}
+.hero p{
+    font-size:18px;
+    max-width:900px;
+    margin:auto;
+    line-height:1.8;
+    color:#555;
+}
+
+/* ---------- GLOW EFFECT ---------- */
+@keyframes glowPulse{
+    0%{ text-shadow: 0 0 5px #ffb6c1, 0 0 10px #add8e6; }
+    50%{ text-shadow: 0 0 20px #ffb6c1, 0 0 40px #add8e6, 0 0 50px #ffe4e1; }
+    100%{ text-shadow: 0 0 5px #ffb6c1, 0 0 10px #add8e6; }
+}
+.hero h1:hover,
+.hero p:hover,
+.guide-section h2:hover,
+.guide-section p:hover{
+    animation: glowPulse 2s infinite;
+}
+
+/* ---------- GUIDE CONTENT ---------- */
+.guide-section{
+    width:90%;
+    max-width:1000px;
+    padding:40px 30px;
+    position:relative;
+    z-index:1;
+    display:flex;
+    flex-direction:column;
+    gap:30px;
+    background: rgba(255,255,255,0.85);
+    border-radius:20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    backdrop-filter: blur(10px);
+    margin-bottom:60px;
+}
+.guide-section h2{
+    font-size:30px;
+    color:#ff69b4;
+    text-shadow:0 0 5px #ffb6c1,0 0 15px #add8e6;
+}
+.guide-section p{
+    font-size:17px;
+    line-height:1.7;
+    color:#555;
+}
+.guide-list{
+    margin-left:20px;
+    list-style: none;
+    padding-left:0;
+}
+.guide-list li{
+    margin-bottom:12px;
+    padding-left:20px;
+    position: relative;
+}
+.guide-list li::before{
+    content:'•';
+    position:absolute;
+    left:0;
+    color:#ff69b4;
+    font-weight:bold;
+}
+
+/* ---------- BACK BUTTON ---------- */
+.back-btn{
+    margin-top:30px;
+    padding:14px 30px;
+    border:none;
+    border-radius:30px;
+    background: linear-gradient(135deg,#ffb6c1,#add8e6);
+    color:#fff;
+    font-weight:bold;
+    cursor:pointer;
+    text-decoration:none;
+    transition: transform 0.2s, box-shadow 0.3s;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+}
+.back-btn:hover{
+    transform: scale(1.05);
+    box-shadow:0 0 15px #ffb6c1,0 0 15px #add8e6;
+}
+.back-btn:active{
+    transform: scale(0.95);
+}
+
+/* ---------- FOOTER ---------- */
+footer{
+    text-align:center;
+    padding:25px 20px;
+    font-size:14px;
+    opacity:0.7;
+    color:#555;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media(max-width:768px){
+    .hero h1{ font-size:42px; }
+    .guide-section h2{ font-size:24px; }
+    .guide-section p{ font-size:15px; }
+}
+</style>
+</head>
+<body>
+
+<div id="neonBg"></div>
+
+<section class="hero">
+    <h1>Guide du Système Web MindGuide</h1>
+    <p>Découvrez le fonctionnement complet du système web MindGuide, ses fonctionnalités et comment l'utiliser pour améliorer votre bien-être mental.</p>
+</section>
+
+<section class="guide-section">
+    <h2>Introduction</h2>
+    <p>MindGuide est un système web interactif conçu pour le bien-être mental. Il combine des exercices de respiration, des mini-jeux relaxants, un espace d'expression des émotions et des outils d'analyse de l'humeur. Le design doux rose et bleu crée une expérience apaisante et relaxante.</p>
+
+    <h2>Fonctionnalités Principales</h2>
+    <ul class="guide-list">
+        <li><strong>User Guide :</strong> Apprenez à naviguer dans MindGuide et à utiliser toutes les fonctionnalités disponibles.</li>
+        <li><strong>Mini Game :</strong> Jouez à des mini-jeux interactifs conçus pour réduire le stress et stimuler l'esprit.</li>
+        <li><strong>Breathing Exercises :</strong> Suivez des exercices guidés pour calmer votre esprit et améliorer votre respiration.</li>
+        <li><strong>ColorSpace :</strong> Exprimez vos émotions à travers la couleur et explorez votre créativité.</li>
+        <li><strong>Mood Analysis :</strong> Suivez et analysez vos tendances émotionnelles grâce à des graphiques et des recommandations.</li>
+        <li><strong>Personalized Support :</strong> Bientôt disponible : recommandations personnalisées basées sur vos habitudes et émotions.</li>
+    </ul>
+
+    <h2>Comment Utiliser le Système</h2>
+    <ul class="guide-list">
+        <li>Commencez par lire le guide utilisateur pour comprendre l’interface.</li>
+        <li>Explorez les mini-jeux pour apprendre à réduire le stress de manière ludique.</li>
+        <li>Pratiquez les exercices de respiration quotidiennement pour un effet relaxant maximal.</li>
+        <li>Exprimez vos émotions dans ColorSpace pour identifier votre état mental.</li>
+        <li>Consultez Mood Analysis pour observer vos tendances émotionnelles et ajuster vos habitudes.</li>
+        <li>Revenez régulièrement sur le système pour suivre votre progression et bénéficier des nouvelles fonctionnalités.</li>
+    </ul>
+
+    <h2>Conseils pour un Bien-être Optimal</h2>
+    <ul class="guide-list">
+        <li>Maintenez un rythme de sommeil régulier et une alimentation équilibrée.</li>
+        <li>Pratiquez régulièrement une activité physique.</li>
+        <li>Consacrez chaque jour quelques minutes à la relaxation et à la pleine conscience.</li>
+        <li>Notez vos émotions et vos réflexions pour mieux comprendre vos schémas émotionnels.</li>
+        <li>Évitez les distractions numériques pendant les exercices pour rester concentré.</li>
+    </ul>
+
+    <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Retour à l'accueil</a>
+</section>
+
+<footer>© 2025 MindGuide – Neon Mental Wellness Hub</footer>
+
+</body>
+</html>

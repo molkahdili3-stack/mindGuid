@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MindGuide – Calm Wellness Hub</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Arial',sans-serif; }
+
+body{
+    min-height:100vh;
+    background:#e6f0ff;
+    overflow-x:hidden;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    color:#1a1a1a;
+    position:relative;
+}
+
+/* BACKGROUND ANIMATION */
+#neonBg{
+    position:fixed;
+    top:0; left:0;
+    width:100%;
+    height:100%;
+    z-index:-1;
+    pointer-events:none;
+    background: radial-gradient(circle at center, #b3e5fc 0%, #c8e6c9 60%, #ffe0b2 100%);
+    background-size:200% 200%;
+    animation: bgWave 25s ease infinite;
+}
+
+@keyframes bgWave{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+}
+
+/* HERO */
+.hero{
+    text-align:center;
+    padding:80px 20px 40px;
+    z-index:1;
+}
+.hero h1{
+    font-size:60px;
+    color:#4a90e2;
+    text-shadow: 0 0 15px #a8d0e6, 0 0 30px #a8d0e6;
+    margin-bottom:15px;
+    animation: neonPulse 2s infinite alternate;
+}
+.hero p{
+    font-size:18px;
+    max-width:700px;
+    margin:auto;
+    line-height:1.6;
+    color:#555;
+}
+@keyframes neonPulse{
+    from{text-shadow: 0 0 10px #a8d0e6,0 0 20px #a8d0e6,0 0 30px #a8d0e6;}
+    to{text-shadow: 0 0 20px #fcbfbb,0 0 40px #fcbfbb,0 0 60px #fcbfbb;}
+}
+
+/* SECTIONS */
+.sections{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:30px;
+    width:90%;
+    z-index:1;
+    margin-bottom:50px;
+}
+
+/* CARD */
+.card{
+    width:220px;
+    height:220px;
+    border-radius:20px;
+    background: rgba(255,255,255,0.6);
+    border: 2px solid #a8d0e6;
+    box-shadow: 0 0 20px #a8d0e6, 0 10px 30px rgba(168,208,230,0.4);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:20px;
+    transition: transform 0.5s, box-shadow 0.5s, border-color 0.5s;
+    cursor:pointer;
+    position:relative;
+}
+.card h2{
+    font-size:20px;
+    margin-bottom:10px;
+    color:#1a1a1a;
+}
+.card i{
+    font-size:35px;
+    margin-bottom:10px;
+    color:#fcbfbb;
+    transition: transform 0.3s, color 0.3s;
+}
+.card p{
+    font-size:14px;
+    color:#555;
+}
+
+/* Hover effect without conflicting with JS */
+.card:hover{
+    box-shadow: 0 0 40px #fcbfbb, 0 15px 50px rgba(252,191,187,0.6);
+    border-color:#fcbfbb;
+}
+.card:hover i{
+    transform: scale(1.4) rotate(20deg);
+    color:#4a90e2;
+}
+
+/* BUTTON */
+.card button{
+    margin-top:12px;
+    padding:12px 25px;
+    border:none;
+    border-radius:25px;
+    background: linear-gradient(135deg,#fcbfbb,#a8d0e6);
+    color:#1a1a1a;
+    font-weight:bold;
+    cursor:pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.card button:hover{
+    transform: scale(1.1);
+    box-shadow:0 0 15px #fcbfbb,0 0 15px #a8d0e6;
+}
+.card button:active{
+    transform: scale(0.95);
+}
+
+/* MENTAL HEALTH SECTION */
+.mental-health{
+    width:90%;
+    max-width:1000px;
+    background: rgba(255,255,255,0.7);
+    border-radius:20px;
+    padding:40px 30px;
+    margin-bottom:50px;
+    text-align:center;
+    box-shadow: 0 0 30px #a8d0e6, 0 0 60px rgba(168,208,230,0.2);
+    z-index:1;
+}
+.mental-health h2{
+    font-size:32px;
+    color:#fcbfbb;
+    margin-bottom:20px;
+    text-shadow: 0 0 15px #fcbfbb, 0 0 30px #fcbfbb;
+}
+.mental-health p{
+    font-size:16px;
+    line-height:1.8;
+    color:#555;
+    margin-bottom:20px;
+}
+.solution-cards{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:20px;
+    margin-top:20px;
+}
+.solution-card{
+    flex:1 1 250px;
+    background: rgba(255,255,255,0.6);
+    border-radius:15px;
+    padding:20px;
+    border: 2px solid #4a90e2;
+    box-shadow: 0 0 15px #4a90e2, 0 5px 25px rgba(74,144,226,0.4);
+    transition: transform 0.4s, box-shadow 0.4s;
+}
+.solution-card h3{
+    font-size:20px;
+    margin-bottom:10px;
+    color:#a8d0e6;
+}
+.solution-card p{
+    font-size:14px;
+    color:#555;
+}
+.solution-card:hover{
+    transform: scale(1.05);
+    box-shadow:0 0 30px #a8d0e6, 0 0 50px rgba(168,208,230,0.5);
+}
+
+/* FOOTER */
+footer{
+    text-align:center;
+    padding:30px 20px;
+    font-size:14px;
+    opacity:0.7;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+    .card{ width:180px; height:180px;}
+    .card h2{ font-size:16px;}
+    .card i{ font-size:30px;}
+    .card p{ font-size:13px;}
+    .mental-health h2{ font-size:28px;}
+    .solution-card h3{ font-size:18px;}
+    .solution-card p{ font-size:13px;}
+}
+</style>
+</head>
+<body>
+
+<div id="neonBg"></div>
+
+<section class="hero">
+    <h1>MindGuide 🌌</h1>
+    <p>Discover calming mental wellness tools: pastel-themed exercises, interactive mini-games, breathing guides, and mood expression activities. Relax and recharge your mind.</p>
+</section>
+
+<section class="sections">
+    <div class="card"><i class="fas fa-book-open"></i><h2>User Guide</h2><p>Learn to navigate MindGuide.</p><a href="guide.html" rel="noopener"><button>Open Guide</button></a></div>
+    <div class="card"><i class="fas fa-gamepad"></i><h2>Mini Game</h2><p>Fun and calming game.</p><a href="minigame.html" rel="noopener"><button>Play Game</button></a></div>
+    <div class="card"><i class="fas fa-wind"></i><h2>Breathing</h2><p>Relax with guided breathing.</p><a href="breathing.html" rel="noopener"><button>Start Breathing</button></a></div>
+    <div class="card"><i class="fas fa-palette"></i><h2>ColorSpace</h2><p>Express your emotions in color.</p><a href="colorspace.html" rel="noopener"><button>Enter ColorSpace</button></a></div>
+    <div class="card"><i class="fas fa-pen-fancy"></i><h2>Personal Journal</h2><p>Write your thoughts, feelings, and daily experiences.</p><a href="journal.html" rel="noopener"><button>Open My Journal</button></a></div>
+    <div class="card"><i class="fas fa-robot"></i><h2>Personalized Support</h2><p>Chat: AI recommendations.</p><a href="chat.html"><button>Chat</button></a></div>
+</section>
+
+<section class="mental-health">
+    <h2>Mental Health Awareness 🧠</h2>
+    <p>Mental health is crucial for overall well-being. Adolescents and adults alike face stress, anxiety, and emotional challenges. Understanding your mind and taking care of it early prevents long-term struggles.</p>
+    <p>Key strategies for mental wellness include balanced sleep, physical activity, emotional coping skills, supportive relationships, and seeking professional guidance when needed.</p>
+    <div class="solution-cards">
+        <div class="solution-card"><h3>Healthy Habits</h3><p>Maintain regular sleep, exercise, and nutrition for a strong foundation.</p></div>
+        <div class="solution-card"><h3>Mindfulness</h3><p>Practice meditation, breathing exercises, and reflection to reduce stress.</p></div>
+        <div class="solution-card"><h3>Support Systems</h3><p>Connect with friends, family, or support groups to share experiences.</p></div>
+        <div class="solution-card"><h3>Professional Help</h3><p>Consult psychologists, counselors, or helplines when facing persistent challenges.</p></div>
+        <div class="solution-card"><h3>Creative Expression</h3><p>Use art, music, writing, or color therapy to express emotions safely.</p></div>
+    </div>
+</section>
+
+<footer>© 2025 MindGuide – Calm Mental Wellness Hub</footer>
+
+<script>
+// Tilt effect
+const cards = document.querySelectorAll('.card');
+cards.forEach(card=>{
+    card.addEventListener('mousemove', e=>{
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width/2;
+        const centerY = rect.height/2;
+        const rotateX = ((y-centerY)/centerY)*10;
+        const rotateY = ((x-centerX)/centerX)*10;
+        card.style.transform = `rotateY(${rotateY}deg) rotateX(${-rotateX}deg)`;
+    });
+    card.addEventListener('mouseleave', ()=>{
+        card.style.transform='';
+    });
+});
+</script>
+
+</body>
+</html>

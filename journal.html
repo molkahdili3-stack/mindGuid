@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mon Journal — Protégé</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --fg: #e5e7eb;
+            --muted: #94a3b8;
+            --accent: #22c55e;
+            --danger: #ef4444;
+            --card: #111827;
+            --border: #334155;
+        }
+
+        [data-theme="light"] {
+            --bg: #f8fafc;
+            --fg: #0f172a;
+            --muted: #475569;
+            --accent: #16a34a;
+            --danger: #dc2626;
+            --card: #ffffff;
+            --border: #e2e8f0;
+        }
+        /* Bouton de retour à l'accueil */
+.back-button {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    padding: 10px 15px;
+    background-color: #22c55e; /* couleur accent */
+    color: #fff;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: bold;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    transition: background-color 0.3s, transform 0.2s;
+    z-index: 1000;
+}
+
+.back-button:hover {
+    background-color: #16a34a; /* version plus foncée au hover */
+    transform: scale(1.05);
+}
+
+/* Optionnel : s’adapte au thème clair */
+[data-theme="light"] .back-button {
+    background-color: #16a34a;
+    color: #fff;
+}
+[data-theme="light"] .back-button:hover {
+    background-color: #22c55e;
+}
+
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+        }
+
+        .wrap {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        h1 {
+            margin: 0 0 12px 0;
+            font-size: 1.5rem
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        input[type=password],
+        input[type=text],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--fg);
+        }
+
+        textarea {
+            min-height: 300px;
+            resize: vertical
+        }
+
+        button {
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--fg);
+            cursor: pointer;
+        }
+
+        button.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #07210f
+        }
+
+        button.danger {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #fff
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: .9rem
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 10px
+        }
+
+        .space {
+            flex: 1
+        }
+
+        .hidden {
+            display: none
+        }
+
+        .note {
+            background: #064e3b;
+            color: #ecfdf5;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: .9rem;
+            margin-top: 8px
+        }
+
+        .small {
+            font-size: .85rem
+        }
+    </style>
+</head>
+
+<body data-theme="dark">
+    <!-- Bouton de retour à l'accueil -->
+<a href="index.html" class="back-button">← Accueil</a>
+
+    <div class="wrap">
+        <!-- HEADER -->
+        <div class="toolbar">
+            <strong>Mon Journal</strong>
+            <div class="space"></div>
+            <button id="toggleThemeBtn" title="Basculer thème">Mode sombre/clair</button>
+        </div>
+
+        <!-- LOGIN CARD -->
+        <div id="loginCard" class="card">
+            <h1>🔒 Accès protégé</h1>
+            <p class="muted">Entrez votre mot de passe pour ouvrir votre journal.</p>
+            <div class="row">
+                <input id="passwordInput" type="password" placeholder="Mot de passe" autocomplete="current-password" />
+            </div>
+            <div class="row" style="margin-top:8px">
+                <button id="loginBtn" class="primary">Ouvrir</button>
+                <button id="setPwdBtn">Définir/Changer le mot de passe</button>
+                <button id="resetAllBtn" class="danger">Réinitialiser tout (local)</button>
+            </div>
+            <p class="note small">Conseil : utilisez une phrase longue (12–16+ caractères, lettres/chiffres/symboles).
+            </p>
+        </div>
+
+        <!-- EDITOR CARD -->
+        <div id="editorCard" class="card hidden">
+            <h1>📝 Mon journal</h1>
+            <div class="toolbar">
+                <input id="entryTitle" type="text" placeholder="Titre (ex. 2025-12-14 – Réflexions)" />
+                <button id="newEntryBtn">Nouvelle entrée</button>
+                <button id="lockBtn">Verrouiller</button>
+                <div class="space"></div>
+                <button id="exportTxtBtn">Exporter TXT</button>
+                <button id="exportJsonBtn">Exporter JSON</button>
+                <label>
+                    Import JSON
+                    <input id="importJsonInput" type="file" accept="application/json" style="display:none" />
+                    <button id="importJsonProxyBtn">Choisir fichier…</button>
+                </label>
+            </div>
+            <textarea id="entryContent" placeholder="Écrivez ici…"></textarea>
+            <p class="muted">Autosauvegarde activée (localStorage). Dernière sauvegarde : <span id="lastSaved">—</span>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // --- Utilitaires Web Crypto ---
+        async function sha256(text) {
+            const enc = new TextEncoder().encode(text);
+            const buf = await crypto.subtle.digest("SHA-256", enc);
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+
+        // --- Clés de stockage ---
+        const STORE = {
+            pwdHash: "diary_pwd_sha256",
+            theme: "diary_theme",
+            // Entrée active + collection
+            activeId: "diary_active_id",
+            entries: "diary_entries" // JSON: {id, title, content, updatedAt}
+        };
+
+        // --- Thème ---
+        const toggleThemeBtn = document.getElementById("toggleThemeBtn");
+        const savedTheme = localStorage.getItem(STORE.theme) || "dark";
+        document.body.setAttribute("data-theme", savedTheme);
+        toggleThemeBtn.addEventListener("click", () => {
+            const next = document.body.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            document.body.setAttribute("data-theme", next);
+            localStorage.setItem(STORE.theme, next);
+        });
+
+        // --- Sélecteurs ---
+        const loginCard = document.getElementById("loginCard");
+        const editorCard = document.getElementById("editorCard");
+        const passwordInput = document.getElementById("passwordInput");
+        const loginBtn = document.getElementById("loginBtn");
+        const setPwdBtn = document.getElementById("setPwdBtn");
+        const resetAllBtn = document.getElementById("resetAllBtn");
+        const lockBtn = document.getElementById("lockBtn");
+
+        const entryTitle = document.getElementById("entryTitle");
+        const entryContent = document.getElementById("entryContent");
+        const lastSaved = document.getElementById("lastSaved");
+        const newEntryBtn = document.getElementById("newEntryBtn");
+
+        const exportTxtBtn = document.getElementById("exportTxtBtn");
+        const exportJsonBtn = document.getElementById("exportJsonBtn");
+        const importJsonInput = document.getElementById("importJsonInput");
+        const importJsonProxyBtn = document.getElementById("importJsonProxyBtn");
+
+        // --- État ---
+        function nowISO() { return new Date().toISOString(); }
+
+        function loadEntries() {
+            try {
+                return JSON.parse(localStorage.getItem(STORE.entries) || "[]");
+            } catch (e) { return []; }
+        }
+        function saveEntries(list) {
+            localStorage.setItem(STORE.entries, JSON.stringify(list));
+        }
+        function setActiveId(id) { localStorage.setItem(STORE.activeId, id || ""); }
+        function getActiveId() { return localStorage.getItem(STORE.activeId) || ""; }
+
+        function uiShowLogin() {
+            editorCard.classList.add("hidden");
+            loginCard.classList.remove("hidden");
+            passwordInput.value = "";
+            passwordInput.focus();
+        }
+        function uiShowEditor() {
+            loginCard.classList.add("hidden");
+            editorCard.classList.remove("hidden");
+            entryTitle.focus();
+        }
+
+        // --- Auth ---
+        async function checkPassword(pwd) {
+            const stored = localStorage.getItem(STORE.pwdHash);
+            if (!stored) return false; // pas de mot de passe défini
+            const h = await sha256(pwd);
+            return h === stored;
+        }
+        async function setPassword() {
+            const a = prompt("Entrez un nouveau mot de passe (ne l’oubliez pas) :");
+            if (!a) { alert("Mot de passe non modifié."); return; }
+            const b = prompt("Confirmez le mot de passe :");
+            if (a !== b) { alert("Les mots de passe ne correspondent pas."); return; }
+            const h = await sha256(a);
+            localStorage.setItem(STORE.pwdHash, h);
+            alert("Mot de passe défini/actualisé ✅");
+        }
+
+        loginBtn.addEventListener("click", async () => {
+            const pwd = passwordInput.value.trim();
+            const hasPwd = !!localStorage.getItem(STORE.pwdHash);
+            if (!hasPwd) {
+                alert("Aucun mot de passe défini. Cliquez sur « Définir/Changer le mot de passe ».");
+                return;
+            }
+            const ok = await checkPassword(pwd);
+            if (!ok) { alert("Mot de passe incorrect."); return; }
+            uiShowEditor();
+            loadActiveToEditor();
+        });
+
+        setPwdBtn.addEventListener("click", async () => {
+            await setPassword();
+        });
+
+        resetAllBtn.addEventListener("click", () => {
+            if (confirm("Cela efface toutes les données locales (entrées, thème, mot de passe). Continuer ?")) {
+                localStorage.removeItem(STORE.pwdHash);
+                localStorage.removeItem(STORE.theme);
+                localStorage.removeItem(STORE.activeId);
+                localStorage.removeItem(STORE.entries);
+                alert("Réinitialisation effectuée. Rechargez la page.");
+                location.reload();
+            }
+        });
+
+        lockBtn.addEventListener("click", () => {
+            uiShowLogin();
+        });
+
+        // --- Entrées ---
+        function newEntry() {
+            const id = crypto.randomUUID();
+            const title = new Date().toISOString().slice(0, 10) + " – Nouvelle entrée";
+            const content = "";
+            const updatedAt = nowISO();
+            const list = loadEntries();
+            list.push({ id, title, content, updatedAt });
+            saveEntries(list);
+            setActiveId(id);
+            entryTitle.value = title;
+            entryContent.value = content;
+            lastSaved.textContent = updatedAt;
+        }
+
+        function loadActiveToEditor() {
+            const id = getActiveId();
+            const list = loadEntries();
+            let item = list.find(x => x.id === id);
+            if (!item && list.length) {
+                item = list[list.length - 1];
+                setActiveId(item.id);
+            }
+            if (!item) {
+                newEntry();
+                return;
+            }
+            entryTitle.value = item.title || "";
+            entryContent.value = item.content || "";
+            lastSaved.textContent = item.updatedAt || "—";
+        }
+
+        function saveActiveFromEditor() {
+            const id = getActiveId();
+            if (!id) { return; }
+            const list = loadEntries();
+            const idx = list.findIndex(x => x.id === id);
+            if (idx < 0) return;
+            list[idx].title = entryTitle.value;
+            list[idx].content = entryContent.value;
+            list[idx].updatedAt = nowISO();
+            saveEntries(list);
+            lastSaved.textContent = list[idx].updatedAt;
+        }
+
+        // Autosauvegarde (debounce)
+        let saveTimer = null;
+        function scheduleSave() {
+            if (saveTimer) clearTimeout(saveTimer);
+            saveTimer = setTimeout(saveActiveFromEditor, 500);
+        }
+        entryTitle.addEventListener("input", scheduleSave);
+        entryContent.addEventListener("input", scheduleSave);
+        newEntryBtn.addEventListener("click", () => {
+            if (confirm("Créer une nouvelle entrée ? L’actuelle est déjà sauvegardée.")) {
+                newEntry();
+            }
+        });
+
+        // --- Export / Import ---
+        function download(name, mime, text) {
+            const blob = new Blob([text], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url; a.download = name; a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 500);
+        }
+
+        exportTxtBtn.addEventListener("click", () => {
+            const list = loadEntries();
+            const lines = list.map(e => `# ${e.title}\n${e.content}\n\n— Dernière modif : ${e.updatedAt}\n`).join("\n");
+            download("journal.txt", "text/plain;charset=utf-8", lines);
+        });
+
+        exportJsonBtn.addEventListener("click", () => {
+            const list = loadEntries();
+            download("journal.json", "application/json", JSON.stringify({ version: 1, entries: list }, null, 2));
+        });
+
+        importJsonProxyBtn.addEventListener("click", () => importJsonInput.click());
+        importJsonInput.addEventListener("change", async (ev) => {
+            const file = ev.target.files[0];
+            if (!file) return;
+            const text = await file.text();
+            try {
+                const data = JSON.parse(text);
+                if (!data || !Array.isArray(data.entries)) throw new Error("Format invalide");
+                saveEntries(data.entries);
+                setActiveId(data.entries[0]?.id || "");
+                alert("Import effectué ✅");
+                loadActiveToEditor();
+            } catch (err) {
+                alert("Import échoué : " + err.message);
+            } finally {
+                importJsonInput.value = "";
+            }
+        });
+
+        // --- Démarrage ---
+        (function init() {
+            // Si aucun mot de passe défini, rester sur login et inviter à le créer
+            const hasPwd = !!localStorage.getItem(STORE.pwdHash);
+            uiShowLogin();
+            if (!hasPwd) {
+                // Optionnel : proposer de créer un mot de passe au premier démarrage
+                // setTimeout(()=>setPwdBtn.click(), 300);
+            }
+        })();
+    </script>
+</body>
